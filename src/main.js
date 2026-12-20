@@ -99,11 +99,22 @@ function updateStats() {
   scoreElement.textContent = score;
   movesElement.textContent = moves;
   levelElement.textContent = level;
-}
+} 
 
 function setMessage(text) {
   messageElement.textContent = text;
 }
+
+function saveProgress() {
+  if (!currentUser) return;
+
+  savePlayerScore(currentUser, score, level)
+    .catch((error) => {
+      console.error("Gagal menyimpan skor:", error);
+      setMessage("Skor belum berhasil disimpan.");
+    });
+}
+
 
 function findMatches() {
   const matched = new Set();
@@ -255,7 +266,8 @@ function handleMatch3(row, col) {
   resolveMatches();
 
   setMessage("Hebat! Berlian berhasil dicocokkan.");
-  checkGameOver();
+checkGameOver();
+saveProgress();
 }
 
 function findConnectedGroup(row, col) {
@@ -310,7 +322,8 @@ function handleBlast(row, col) {
   resolveMatches();
 
   setMessage(`BLAST! ${group.length} berlian dihancurkan!`);
-  checkGameOver();
+checkGameOver();
+saveProgress();
 }
 
 function handleGemClick(row, col) {
