@@ -1,4 +1,13 @@
 
+import {
+  auth,
+  registerPlayer,
+  loginPlayer,
+  logoutPlayer,
+  watchLogin,
+  savePlayerScore
+} from "./firebase.js";
+
 const SIZE = 8;
 const TYPES = ["💎", "🔷", "🔮", "🟣", "💚", "❤️"];
 
@@ -357,9 +366,10 @@ $("soundBtn").addEventListener("click", () => {
       : "🔊 SUARA";
 });
 
-// Login sementara untuk menguji permainan.
-// Login Firebase sungguhan akan kita pasang pada tahap berikutnya.
-$("loginBtn").addEventListener("click", () => {
+
+let currentUser = null;
+
+async function handleLogin() {
   const email = $("email").value.trim();
   const password = $("password").value;
 
@@ -368,22 +378,67 @@ $("loginBtn").addEventListener("click", () => {
     return;
   }
 
-  $("playerName").textContent = email.split("@")[0];
-  $("auth").classList.add("hidden");
-  $("game").classList.remove("hidden");
-  restartGame();
+  try {
+    $("authMessage").textContent = "Sedang masuk...";
+    await loginPlayer(email, password);
+  } catch (error) {
+    $("authMessage").textContent =
+      "Login gagal: " + error.message;
+  }
+}
+
+async function handleRegister() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    $("authMessage").textContent = "Isi email dan password terlebih dahulu.";
+    return;
+  }
+
+  if (password.length < 6) {
+    $("authMessage").textContent =
+      "Password minimal 6 karakter.";
+    return;
+  }
+
+  try {
+    $("authMessage").textContent = "Membuat akun...";
+    await registerPlayer(email, password);
+  } catch (error) {
+    $("authMessage").textContent =
+      "Pendaftaran gagal: " + error.message;
+  }
+}
+
+$("loginBtn").addEventListener("click", handleLogin);
+$("registerBtn").addEventListener("click", handleRegister);
+
+$("logoutBtn").addEventListener("click", async () => {
+  try {
+    await logoutPlayer();
+  } catch (error) {
+    setMessage("Gagal keluar: " + error.message);
+  }
 });
 
-$("registerBtn").addEventListener("click", () => {
-  $("authMessage").textContent =
-    "Pendaftaran akun asli akan diaktifkan melalui Firebase pada tahap berikutnya.";
-});
+watchLogin((user) => {
+  currentUser = user;
 
-$("logoutBtn").addEventListener("click", () => {
-  $("game").classList.add("hidden");
-  $("auth").classList.remove("hidden");
-  $("password").value = "";
-  setMessage("Anda telah keluar.");
+  if (user) {
+    $("playerName").textContent =
+      user.email.split("@")[0];
+
+    $("auth").classList.add("hidden");
+    $("game").classList.remove("hidden");
+
+    setMessage("Selamat bermain, petualang!");
+  } else {
+    $("game").classList.add("hidden");
+    $("auth").classList.remove("hidden");
+    $("password").value = "";
+  }
 });
 
 makeBoard();
+
