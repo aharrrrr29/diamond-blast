@@ -25,7 +25,7 @@ modeButton.className = "secondary";
 modeButton.textContent = "MODE: MATCH-3";
 modeButton.style.width = "100%";
 modeButton.style.marginTop = "12px";
-$("game-info")?.after(modeButton);
+document.querySelector(".game-info")?.after(modeButton);
 
 function randomGem() {
   return Math.floor(Math.random() * TYPES.length);
