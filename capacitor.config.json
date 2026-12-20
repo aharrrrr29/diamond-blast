@@ -1,0 +1,10 @@
+
+{
+  "appId": "com.diamondblast.fantasy",
+  "appName": "DIAMOND BLAST",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
